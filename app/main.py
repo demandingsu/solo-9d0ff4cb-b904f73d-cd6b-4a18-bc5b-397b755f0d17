@@ -194,7 +194,10 @@ def create_app(database_url: str | None = None) -> FastAPI:
         responses={404: {"description": "场次不存在"}},
     )
     def get_pending_cue(scene_id: str) -> schemas.PendingCueState:
-        return schemas.pending_state(_get_or_404(scene_id))
+        view = store.get_pending_view(scene_id)
+        if view is None:
+            raise HTTPException(status_code=404, detail="场次不存在")
+        return schemas.pending_state(view)
 
     @app.post(
         "/scenes/{scene_id}/cues/confirm",

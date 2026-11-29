@@ -250,10 +250,23 @@ def scene_summary(state: domain.SceneState) -> SceneSummary:
     )
 
 
-def pending_state(state: domain.SceneState) -> PendingCueState:
+def pending_state(view) -> PendingCueState:
+    """由轮询快照（同一份已提交状态）直接组装响应。
+
+    也兼容直接传入 :class:`domain.SceneState` 的旧调用方式（仅用于单元
+    测试或离线查看；HTTP 轮询走存储层的单条索引查询）。
+    """
+
+    if isinstance(view, domain.SceneState):
+        return PendingCueState(
+            pending_cue=cue_out_optional(domain.pending_cue(view)),
+            due_unconfirmed_count=domain.due_unconfirmed_count(view),
+            confirmed_cue_count=len(domain.confirmed_cue_nos(view)),
+            cue_total=len(domain.build_cues(view.lines)),
+        )
     return PendingCueState(
-        pending_cue=cue_out_optional(domain.pending_cue(state)),
-        due_unconfirmed_count=domain.due_unconfirmed_count(state),
-        confirmed_cue_count=len(domain.confirmed_cue_nos(state)),
-        cue_total=len(domain.build_cues(state.lines)),
+        pending_cue=cue_out_optional(view.cue),
+        due_unconfirmed_count=view.due_unconfirmed_count,
+        confirmed_cue_count=view.confirmed_cue_count,
+        cue_total=view.cue_total,
     )
