@@ -1,0 +1,14 @@
+services:
+  api:
+    build: .
+    image: scene-cue-api:local
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: sqlite:////app/data/scene_cues.db
+    volumes:
+      - cue-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  cue-data:
